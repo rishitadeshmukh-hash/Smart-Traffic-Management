@@ -1,0 +1,14 @@
+{
+    "ns_vehicles": 1,
+    "ew_vehicles": 1,
+    "ns_waiting": 0.0,
+    "ew_waiting": 0.0,
+    "ns_green": 26,
+    "ew_green": 34,
+    "cost": 2.0,
+    "ambulance_detected": true,
+    "ambulance_direction": "West",
+    "priority_axis": "EW",
+    "ambulance_green_bonus": 5,
+    "departed_vehicles": 0
+}
