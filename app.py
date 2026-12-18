@@ -146,7 +146,8 @@ if st.button("🚀 Run Simulation", type="primary"):
         explanations = explain_decision(
             explanation_data,
             results["ns_green"],
-            results["ew_green"]
+            results["ew_green"],
+            results.get("priority_axis")
         )
 
         for explanation in explanations:
