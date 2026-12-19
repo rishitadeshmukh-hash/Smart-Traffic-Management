@@ -1,0 +1,31 @@
+{
+    "original_green_times": {
+        "North": 12,
+        "South": 11,
+        "East": 16,
+        "West": 5
+    },
+    "vehicles": {
+        "North": 11,
+        "East": 16,
+        "South": 9,
+        "West": 2
+    },
+    "waiting": {
+        "North": 22.59,
+        "East": 40.45,
+        "South": 20.83,
+        "West": 0.61
+    },
+    "green_times": {
+        "North": 12,
+        "South": 11,
+        "East": 16,
+        "West": 5
+    },
+    "cost": 192.33,
+    "ambulance_detected": false,
+    "ambulance_direction": "Not detected",
+    "total_departed_vehicles": 22,
+    "total_arrived_vehicles": 34
+}

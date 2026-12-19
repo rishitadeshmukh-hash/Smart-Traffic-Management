@@ -4,8 +4,12 @@ import sys
 import json
 from pathlib import Path
 
+from explainability import explain_decision
+
 PROJECT = Path(__file__).resolve().parent
 SUMO_FOLDER = PROJECT / "sumo"
+
+DIRECTIONS = ["North", "South", "East", "West"]
 
 st.set_page_config(
     page_title="Smart Traffic Management",
@@ -13,38 +17,59 @@ st.set_page_config(
     layout="wide"
 )
 
+# Main heading
 st.title("🚦 Smart Traffic Signal Optimization")
-st.write("Explainable Quantum-Inspired Optimization with Emergency Vehicle Detection")
+st.write(
+    "Explainable Quantum-Inspired Optimization "
+    "with Emergency Vehicle Priority"
+)
 
-st.header("Traffic Configuration")
+st.divider()
+
+# Traffic configuration
+st.header("🚗 Traffic Configuration")
 
 col1, col2 = st.columns(2)
 
 with col1:
-    north = st.number_input("North vehicles", 0, 200, 15)
-    south = st.number_input("South vehicles", 0, 200, 15)
+    north = st.number_input("North Vehicles", 0, 200, 15)
+    south = st.number_input("South Vehicles", 0, 200, 15)
 
 with col2:
-    east = st.number_input("East vehicles", 0, 200, 25)
-    west = st.number_input("West vehicles", 0, 200, 5)
+    east = st.number_input("East Vehicles", 0, 200, 25)
+    west = st.number_input("West Vehicles", 0, 200, 5)
 
-    st.subheader("🚑 Emergency Vehicle Configuration")
+configured = {
+    "North": north,
+    "South": south,
+    "East": east,
+    "West": west
+}
 
-add_ambulance = st.checkbox("Include Emergency Vehicle", value=False)
+total = sum(configured.values())
+st.metric("Total Configured Vehicles", total)
+
+# Emergency vehicle configuration
+st.subheader("🚑 Emergency Vehicle Configuration")
+
+add_ambulance = st.checkbox(
+    "Include Emergency Vehicle",
+    value=False
+)
 
 ambulance_direction = st.selectbox(
     "Select Ambulance Direction",
-    ["North", "South", "East", "West"],
+    DIRECTIONS,
     disabled=not add_ambulance
 )
 
-total = north + south + east + west
+st.divider()
 
-st.metric("Total configured vehicles", total)
-
+# Run simulation
 if st.button("🚀 Run Simulation", type="primary"):
+
     try:
-        with st.spinner("Generating traffic and running SUMO..."):
+        with st.spinner("Generating traffic and running simulation..."):
 
             generate = subprocess.run(
                 [
@@ -54,8 +79,10 @@ if st.button("🚀 Run Simulation", type="primary"):
                     "--south", str(south),
                     "--east", str(east),
                     "--west", str(west),
-                    "--ambulance", "yes" if add_ambulance else "no",
-                    "--ambulance-direction", ambulance_direction
+                    "--ambulance",
+                    "yes" if add_ambulance else "no",
+                    "--ambulance-direction",
+                    ambulance_direction
                 ],
                 cwd=str(PROJECT),
                 capture_output=True,
@@ -78,98 +105,159 @@ if st.button("🚀 Run Simulation", type="primary"):
             )
 
             if simulation.returncode != 0:
-                st.error("SUMO simulation failed.")
+                st.error("Simulation failed.")
                 st.code(simulation.stderr or simulation.stdout)
                 st.stop()
 
+            st.subheader("Simulation Summary")
+            lines = simulation.stdout.splitlines()
+
+            important=[
+                line for line in lines
+                if any (word in line for word in[
+                    "Ambulance:"
+                    "Observed unique vehicles:"
+                    "Before Emergency Priority:"
+                    "After Emergency Priority:"
+                    "EMERGENCY PRIORITY ACTIVATED"
+                    "3 seconds transferred",
+                    "Optimized green timing:",
+                    "Simulation completed!"
+
+                ])or line.strip().startswith("{'North':")
+            ]
+            st.code("\n".join(important))
+
+        # Read simulation results
         results_file = PROJECT / "traffic_results.json"
 
         if not results_file.exists():
-            st.error("Simulation results file was not created.")
+            st.error("Results file not found.")
             st.stop()
 
         with open(results_file, "r") as file:
             results = json.load(file)
 
-        st.success("Simulation completed successfully!")
+        st.success("Simulation Completed Successfully!")
 
-        st.subheader("Traffic Information")
+        # Configured traffic
+        st.header("📊 Configured Traffic")
 
-        c1, c2, c3, c4 = st.columns(4)
+        cols = st.columns(4)
 
-        c1.metric("NS observed vehicles", results["ns_vehicles"])
-        c2.metric("EW observed vehicles", results["ew_vehicles"])
-        c3.metric("NS waiting time", f'{results["ns_waiting"]} sec')
-        c4.metric("EW waiting time", f'{results["ew_waiting"]} sec')
+        for col, direction in zip(cols, DIRECTIONS):
+            col.metric(
+                f"{direction} Configured",
+                configured[direction]
+            )
 
-        st.subheader("QIEA Optimized Signal Timings")
+        # Actual observed traffic
+        st.header("🚘 Observed Traffic Information")
 
-        c1, c2, c3 = st.columns(3)
+        vehicles = results["vehicles"]
+        waiting = results["waiting"]
 
-        c1.metric("North-South Green", f'{results["ns_green"]} sec')
-        c2.metric("East-West Green", f'{results["ew_green"]} sec')
-        c3.metric("Estimated Cost", results["cost"])
+        cols = st.columns(4)
 
-        st.subheader("🚑 Emergency Vehicle Detection")
+        for col, direction in zip(cols, DIRECTIONS):
+            col.metric(
+                f"{direction} Vehicles",
+                vehicles[direction]
+            )
+            col.caption(
+                f"Waiting Time: {waiting[direction]} sec"
+            )
+
+        st.caption(
+            "Observed vehicle counts represent unique vehicles detected "
+            "during the initial 150 simulation steps. They may differ "
+             "from configured vehicle counts."
+            )
+
+        # Optimized signal timings
+        st.header("🚦 QIEA Optimized Signal Timings")
+
+        green_times = results["green_times"]
+
+        cols = st.columns(4)
+
+        for col, direction in zip(cols, DIRECTIONS):
+            col.metric(
+                f"{direction} Green",
+                f"{green_times[direction]} sec"
+            )
+
+        st.metric(
+            "Estimated Optimization Cost",
+            results["cost"]
+        )
+
+        st.caption(
+            "The cost is a mathematical optimization score, "
+            "not a monetary value."
+        )
+
+        # Ambulance detection
+        st.header("🚑 Emergency Vehicle Detection")
 
         if results["ambulance_detected"]:
-          st.success("Emergency Vehicle Detected!")
 
-          col1, col2 = st.columns(2)
+            st.success("Emergency Vehicle Detected!")
 
-          col1.metric("Vehicle Type", "Ambulance")
-          col2.metric(
-            "Approaching Direction",
-            results["ambulance_direction"]
-          )
+            col1, col2 = st.columns(2)
 
-          st.write(
-              "The system identified an ambulance approaching "
-               f"from the {results['ambulance_direction']} direction."
+            col1.metric("Vehicle Type", "Ambulance")
+
+            col2.metric(
+                "Approaching Direction",
+                results["ambulance_direction"]
+            )
+
+            st.write(
+                f"Ambulance detected from "
+                f"{results['ambulance_direction']}."
             )
 
         else:
-         st.warning("No emergency vehicle detected.")
+            st.warning("No emergency vehicle detected.")
 
-        
-        st.subheader("Explainable AI - Decision Explanation")
-
-        from explainability import explain_decision
-
-        explanation_data = {
-            "ns_demand": results["ns_vehicles"],
-            "ew_demand": results["ew_vehicles"],
-            "ns_wait": results["ns_waiting"],
-            "ew_wait": results["ew_waiting"]
-        }
+        # Explainable AI
+        st.header("🧠 Explainable AI - Decision Explanation")
 
         explanations = explain_decision(
-            explanation_data,
-            results["ns_green"],
-            results["ew_green"],
-            results.get("priority_axis")
+           vehicles=vehicles,
+           waiting=waiting,
+           green_times=green_times,
+           ambulance_detected=results["ambulance_detected"],
+           ambulance_direction=results["ambulance_direction"],
+           original_green_times=results["original_green_times"]
         )
 
         for explanation in explanations:
-            st.write("• " + explanation)
+          st.write("• " + explanation)
 
-        st.subheader("Configured Traffic")
+        # Simulation completion
+        st.header("📈 Simulation Completion")
 
-        st.write({
-            "North": north,
-            "South": south,
-            "East": east,
-            "West": west,
-            "Total": total
-        })
+        col1, col2 = st.columns(2)
 
-        st.caption(
-            "Observed vehicle counts are measurements during the "
-            "simulation, not the total configured vehicle counts."
+        col1.metric(
+            "Vehicles Departed",
+            results.get("total_departed_vehicles", "N/A")
+        )
+
+        col2.metric(
+            "Vehicles Arrived",
+            results.get("total_arrived_vehicles", "N/A")
         )
 
     except Exception as error:
         st.error(f"Error: {error}")
 
+# Footer
 st.divider()
-st.caption("Smart Traffic Management | QIEA + XAI + SUMO")
+
+st.caption(
+    "Smart Traffic Management | QIEA + XAI + SUMO | "
+    "B.Tech Research Project 2026"
+)

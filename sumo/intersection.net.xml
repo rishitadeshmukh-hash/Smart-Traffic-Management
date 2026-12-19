@@ -304,11 +304,22 @@
     </edge>
 
     <tlLogic id="A1" type="static" programID="0" offset="0">
-        <phase duration="42" state="GGggrrrrGGggrrrr"/>
-        <phase duration="3"  state="yyyyrrrryyyyrrrr"/>
-        <phase duration="42" state="rrrrGGggrrrrGGgg"/>
-        <phase duration="3"  state="rrrryyyyrrrryyyy"/>
-    </tlLogic>
+    <phase duration="11" state="GGggrrrrrrrrrrrr"/>
+    <phase duration="3" state="yyyyrrrrrrrrrrrr"/>
+    <phase duration="1" state="rrrrrrrrrrrrrrrr"/>
+
+    <phase duration="11" state="rrrrrrrrGGggrrrr"/>
+    <phase duration="3" state="rrrrrrrryyyyrrrr"/>
+    <phase duration="1" state="rrrrrrrrrrrrrrrr"/>
+
+    <phase duration="11" state="rrrrGGggrrrrrrrr"/>
+    <phase duration="3" state="rrrryyyyrrrrrrrr"/>
+    <phase duration="1" state="rrrrrrrrrrrrrrrr"/>
+
+    <phase duration="11" state="rrrrrrrrrrrrGGgg"/>
+    <phase duration="3" state="rrrrrrrrrrrryyyy"/>
+    <phase duration="1" state="rrrrrrrrrrrrrrrr"/>
+</tlLogic>
     <tlLogic id="B1" type="static" programID="0" offset="0">
         <phase duration="42" state="GggrrrGGg"/>
         <phase duration="3"  state="yyyrrrGyy"/>

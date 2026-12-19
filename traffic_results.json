@@ -1,14 +1,56 @@
 {
-    "ns_vehicles": 2,
-    "ew_vehicles": 0,
-    "ns_waiting": 0.0,
-    "ew_waiting": 0.0,
-    "ns_green": 50,
-    "ew_green": 10,
-    "cost": 0.4,
+    "original_green_times": {
+        "North": 14,
+        "South": 10,
+        "East": 15,
+        "West": 5
+    },
+    "vehicles": {
+        "North": 12,
+        "East": 16,
+        "South": 9,
+        "West": 2
+    },
+    "waiting": {
+        "North": 31.05,
+        "East": 40.45,
+        "South": 20.83,
+        "West": 0.61
+    },
+    "green_times": {
+        "North": 17,
+        "South": 10,
+        "East": 12,
+        "West": 5
+    },
+    "cost": 207.82,
+    "actual_waiting_seconds": {
+        "North": 117.0,
+        "East": 1027.0,
+        "South": 150.0,
+        "West": 63.0
+    },
+    "average_waiting_seconds": {
+        "North": 19.5,
+        "East": 57.06,
+        "South": 25.0,
+        "West": 21.0
+    },
+    "actual_average_halting_vehicles": {
+        "North": 0.55,
+        "East": 4.8,
+        "South": 0.7,
+        "West": 0.29
+    },
+    "actual_vehicle_count": {
+        "North": 6,
+        "East": 18,
+        "South": 6,
+        "West": 3
+    },
+    "simulation_steps": 214,
     "ambulance_detected": true,
     "ambulance_direction": "North",
-    "priority_axis": "NS",
-    "ambulance_green_bonus": 5,
-    "departed_vehicles": 0
+    "total_departed_vehicles": 22,
+    "total_arrived_vehicles": 35
 }

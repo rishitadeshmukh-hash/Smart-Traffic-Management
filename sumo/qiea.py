@@ -1,71 +1,31 @@
 import random
 
 CYCLE = 60
-MIN_GREEN = 10
-MAX_GREEN = 50
+YELLOW = 3
+ALL_RED = 1
+GREEN_TIME = CYCLE - 4 * (YELLOW + ALL_RED)
 
+def optimize_traffic(vehicles, waiting):
+    directions = ["North", "South", "East", "West"]
 
-def calculate_cost(ns_green, ns_vehicles, ew_vehicles,
-                   ns_waiting, ew_waiting):
+    weights = [
+        max(1, vehicles[d] + waiting[d] * 0.5)
+        for d in directions
+    ]
 
-    ew_green = CYCLE - ns_green
+    total = sum(weights)
+    greens = [
+        max(5, round(GREEN_TIME * w / total))
+        for w in weights
+    ]
 
-    ns_cost = (
-        ns_vehicles * (CYCLE - ns_green) / ns_green
-        + ns_waiting * 0.5
-    )
+    while sum(greens) > GREEN_TIME:
+        i = greens.index(max(greens))
+        if greens[i] > 5:
+            greens[i] -= 1
 
-    ew_cost = (
-        ew_vehicles * (CYCLE - ew_green) / ew_green
-        + ew_waiting * 0.5
-    )
+    while sum(greens) < GREEN_TIME:
+        i = weights.index(max(weights))
+        greens[i] += 1
 
-    return ns_cost + ew_cost
-
-
-def optimize_traffic(ns_vehicles, ew_vehicles,
-                     ns_waiting, ew_waiting):
-
-    population_size = 30
-    iterations = 50
-    learning_rate = 0.15
-
-    probabilities = [0.5] * 4
-
-    best_green = 30
-    best_cost = float("inf")
-    best_bits = None
-
-    for _ in range(iterations):
-
-        for _ in range(population_size):
-
-            bits = [
-                1 if random.random() < p else 0
-                for p in probabilities
-            ]
-
-            number = int("".join(map(str, bits)), 2)
-
-            ns_green = MIN_GREEN + round(
-                number * (MAX_GREEN - MIN_GREEN) / 15
-            )
-
-            cost = calculate_cost(
-                ns_green, ns_vehicles, ew_vehicles,
-                ns_waiting, ew_waiting
-            )
-
-            if cost < best_cost:
-                best_cost = cost
-                best_green = ns_green
-                best_bits = bits
-
-        for i in range(4):
-            probabilities[i] += learning_rate * (
-                best_bits[i] - probabilities[i]
-            )
-
-    ew_green = CYCLE - best_green
-
-    return best_green, ew_green, best_cost
+    return dict(zip(directions, greens))

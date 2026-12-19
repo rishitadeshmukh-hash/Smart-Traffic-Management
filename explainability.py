@@ -1,76 +1,76 @@
-def explain_decision(data, ns_green, ew_green, emergency=None):
+def explain_decision(
+    vehicles,
+    waiting,
+    green_times,
+    ambulance_detected=False,
+    ambulance_direction=None,
+    original_green_times=None,
+):
+    """Generate rule-based explanations for four-direction traffic optimization."""
 
     explanations = []
 
-    ns_demand = data["ns_demand"]
-    ew_demand = data["ew_demand"]
+    # Traffic analysis
+    busiest = max(vehicles, key=vehicles.get)
+    longest_wait = max(waiting, key=waiting.get)
+    longest_green = max(green_times, key=green_times.get)
+    shortest_green = min(green_times, key=green_times.get)
 
-    ns_wait = data["ns_wait"]
-    ew_wait = data["ew_wait"]
-
-    # Explain vehicle demand
-    if ns_demand > ew_demand:
-        explanations.append(
-            "North-South received more green time because "
-            "it had higher vehicle demand."
-        )
-
-    elif ew_demand > ns_demand:
-        explanations.append(
-            "East-West received more green time because "
-            "it had higher vehicle demand."
-        )
-
-    else:
-        explanations.append(
-            "Both directions had equal vehicle demand."
-        )
-
-    # Explain waiting time
-    if ns_wait > ew_wait:
-        explanations.append(
-            "North-South had a higher waiting time."
-        )
-
-    elif ew_wait > ns_wait:
-        explanations.append(
-            "East-West had a higher waiting time."
-        )
-
-    else:
-        explanations.append(
-            "Both directions had equal waiting time."
-        )
-
-    # Emergency priority explanation
-    if emergency == "NS":
-        explanations.append(
-            "Emergency vehicle detected on North-South."
-        )
-
-    elif emergency == "EW":
-        explanations.append(
-            "Emergency vehicle detected on East-West."
-        )
-
-    else:
-        explanations.append(
-            "No emergency vehicle priority was active "
-            "during this optimization."
-        )
-
-    # QIEA decision
     explanations.append(
-        f"QIEA selected {ns_green} seconds for North-South."
+        f"{busiest} had the highest traffic density "
+        f"with {vehicles[busiest]} observed vehicles."
     )
 
     explanations.append(
-        f"QIEA selected {ew_green} seconds for East-West."
+        f"{longest_wait} had the highest waiting time "
+        f"of {waiting[longest_wait]} seconds."
     )
 
     explanations.append(
-        "The timings were selected using the estimated "
-        "traffic cost function."
+        f"{longest_green} received the longest green signal "
+        f"of {green_times[longest_green]} seconds."
+    )
+
+    explanations.append(
+        f"{shortest_green} received the shortest green signal "
+        f"of {green_times[shortest_green]} seconds."
+    )
+
+    # Direction-wise explanation
+    for direction in ["North", "East", "South", "West"]:
+        explanations.append(
+            f"{direction}: {vehicles[direction]} vehicles, "
+            f"{waiting[direction]} seconds waiting, "
+            f"{green_times[direction]} seconds green."
+        )
+
+    # Emergency vehicle explanation
+    if ambulance_detected:
+        direction = ambulance_direction or "unknown"
+
+        explanations.append(
+            f"An emergency vehicle was detected from {direction}."
+        )
+
+        if original_green_times and direction in original_green_times:
+            before = original_green_times[direction]
+            after = green_times[direction]
+            increase = after - before
+
+            explanations.append(
+                f"Emergency priority increased {direction} green time "
+                f"from {before} to {after} seconds "
+                f"({increase:+d} seconds)."
+            )
+    else:
+        explanations.append(
+            "No emergency vehicle was detected. "
+            "Normal traffic optimization was applied."
+        )
+
+    explanations.append(
+        "The system uses a rule-based XAI explanation "
+        "to describe its traffic signal decisions."
     )
 
     return explanations
